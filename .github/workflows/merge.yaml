@@ -1,184 +1,151 @@
 name: Merge
-
-on:
-  push:
+'on':
+  push: null
   schedule:
-    - cron: "0 10 * * *"
-  workflow_dispatch:
-
+  - cron: 0 10 * * *
+  workflow_dispatch: null
 env:
   CARGO_TERM_COLOR: always
-  slack-channel: 'alerts'
-
+  slack-channel: alerts
 jobs:
-
   lint_splinter:
-    runs-on: ubuntu-18.04
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-
-      - name: Display envvars
-        run: env
-
-      - name: Install Just
-        run: curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh | sudo bash -s -- --to /usr/local/bin
-
-      - name: Run Lint/Clippy on Splinter
-        run: just ci-lint-splinter
-
-      - name: Notify Slack of Failure
-        if: cancelled() || failure()
-        uses: 8398a7/action-slack@v3
-        with:
-          status: ${{ job.status }}
-          fields: repo,message,author,job
-        env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-
+    - uses: actions/checkout@v2
+    - name: Display envvars
+      run: env
+    - name: Install Just
+      run: curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh |
+        sudo bash -s -- --to /usr/local/bin
+    - name: Run Lint/Clippy on Splinter
+      run: just ci-lint-splinter
+    - name: Notify Slack of Failure
+      if: cancelled() || failure()
+      uses: 8398a7/action-slack@v3
+      with:
+        status: ${{ job.status }}
+        fields: repo,message,author,job
+      env:
+        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
   lint_openapi:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-
-      - name: Display envvars
-        run: env
-
-      - name: Install Just
-        run: curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh | sudo bash -s -- --to /usr/local/bin
-
-      - name: Lint OpenAPI files
-        run: just ci-lint-openapi
-
-      - name: Notify Slack of Failure
-        if: cancelled() || failure()
-        uses: 8398a7/action-slack@v3
-        with:
-          status: ${{ job.status }}
-          fields: repo,message,author,job
-        env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-
+    - uses: actions/checkout@v2
+    - name: Display envvars
+      run: env
+    - name: Install Just
+      run: curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh |
+        sudo bash -s -- --to /usr/local/bin
+    - name: Lint OpenAPI files
+      run: just ci-lint-openapi
+    - name: Notify Slack of Failure
+      if: cancelled() || failure()
+      uses: 8398a7/action-slack@v3
+      with:
+        status: ${{ job.status }}
+        fields: repo,message,author,job
+      env:
+        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
   unit_test_splinter:
-    runs-on: ubuntu-18.04
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-
-      - name: Display envvars
-        run: env
-
-      - name: Install Just
-        run: curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh | sudo bash -s -- --to /usr/local/bin
-
-      - name: Unit Test Splinter
-        run: just ci-test
-
-      - name: Notify Slack of Failure
-        if: cancelled() || failure()
-        uses: 8398a7/action-slack@v3
-        with:
-          status: ${{ job.status }}
-          fields: repo,message,author,job
-        env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-  
+    - uses: actions/checkout@v2
+    - name: Display envvars
+      run: env
+    - name: Install Just
+      run: curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh |
+        sudo bash -s -- --to /usr/local/bin
+    - name: Unit Test Splinter
+      run: just ci-test
+    - name: Notify Slack of Failure
+      if: cancelled() || failure()
+      uses: 8398a7/action-slack@v3
+      with:
+        status: ${{ job.status }}
+        fields: repo,message,author,job
+      env:
+        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
   build_docker:
-    runs-on: ubuntu-18.04
-    if: >-
-      github.repository_owner == 'Cargill'
+    runs-on: ubuntu-latest
+    if: github.repository_owner == 'Cargill'
     steps:
-      - uses: actions/checkout@v2
-        with:
-          fetch-depth: 0
-
-      - name: Display envvars
-        run: env
-
-      - name: Install Just
-        run: curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh | sudo bash -s -- --to /usr/local/bin
-
-      - name: Test Docker Build
-        run: just docker-build
-
-      - name: Notify Slack of Failure
-        if: cancelled() || failure()
-        uses: 8398a7/action-slack@v3
-        with:
-          status: ${{ job.status }}
-          fields: repo,message,author,job
-        env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-
+    - uses: actions/checkout@v2
+      with:
+        fetch-depth: 0
+    - name: Display envvars
+      run: env
+    - name: Install Just
+      run: curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh |
+        sudo bash -s -- --to /usr/local/bin
+    - name: Test Docker Build
+      run: just docker-build
+    - name: Notify Slack of Failure
+      if: cancelled() || failure()
+      uses: 8398a7/action-slack@v3
+      with:
+        status: ${{ job.status }}
+        fields: repo,message,author,job
+      env:
+        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
   shellcheck_splinter:
-    runs-on: ubuntu-18.04
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-
-      - name: Display envvars
-        run: env
-
-      - name: Install Just
-        run: curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh | sudo bash -s -- --to /usr/local/bin
-
-      - name: Run Shellcheck on Splinter
-        run: just ci-shellcheck
-
-      - name: Notify Slack of Failure
-        if: cancelled() || failure()
-        uses: 8398a7/action-slack@v3
-        with:
-          status: ${{ job.status }}
-          fields: repo,message,author,job
-        env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-
+    - uses: actions/checkout@v2
+    - name: Display envvars
+      run: env
+    - name: Install Just
+      run: curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh |
+        sudo bash -s -- --to /usr/local/bin
+    - name: Run Shellcheck on Splinter
+      run: just ci-shellcheck
+    - name: Notify Slack of Failure
+      if: cancelled() || failure()
+      uses: 8398a7/action-slack@v3
+      with:
+        status: ${{ job.status }}
+        fields: repo,message,author,job
+      env:
+        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
   lint_dockerfiles:
-    runs-on: ubuntu-18.04
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-
-      - name: Display envvars
-        run: env
-
-      - name: Install Just
-        run: curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh | sudo bash -s -- --to /usr/local/bin
-
-      - name: Run hadolint on Splinter Dockerfiles
-        run: just ci-lint-dockerfiles
-
-      - name: Notify Slack of Failure
-        if: cancelled() || failure()
-        uses: 8398a7/action-slack@v3
-        with:
-          status: ${{ job.status }}
-          fields: repo,message,author,job
-        env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-
+    - uses: actions/checkout@v2
+    - name: Display envvars
+      run: env
+    - name: Install Just
+      run: curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh |
+        sudo bash -s -- --to /usr/local/bin
+    - name: Run hadolint on Splinter Dockerfiles
+      run: just ci-lint-dockerfiles
+    - name: Notify Slack of Failure
+      if: cancelled() || failure()
+      uses: 8398a7/action-slack@v3
+      with:
+        status: ${{ job.status }}
+        fields: repo,message,author,job
+      env:
+        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
   test_psql_migrations:
-    runs-on: ubuntu-18.04
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-
-      - name: Display envvars
-        run: env
-
-      - name: Install Just
-        run: curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh | sudo bash -s -- --to /usr/local/bin
-
-      - name: Test PSQL Migrations
-        run: just ci-test-migrations
-
-      - uses: actions/upload-artifact@v3
-        if: failure()
-        with:
-          name: test-psql-migrations.log
-          path: ./tests/migrations/test-psql-migrations.log
-
-      - name: Notify Slack of Failure
-        if: cancelled() || failure()
-        uses: 8398a7/action-slack@v3
-        with:
-          status: ${{ job.status }}
-          fields: repo,message,author,job
-        env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+    - uses: actions/checkout@v2
+    - name: Display envvars
+      run: env
+    - name: Install Just
+      run: curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh |
+        sudo bash -s -- --to /usr/local/bin
+    - name: Test PSQL Migrations
+      run: just ci-test-migrations
+    - uses: actions/upload-artifact@v3
+      if: failure()
+      with:
+        name: test-psql-migrations.log
+        path: ./tests/migrations/test-psql-migrations.log
+    - name: Notify Slack of Failure
+      if: cancelled() || failure()
+      uses: 8398a7/action-slack@v3
+      with:
+        status: ${{ job.status }}
+        fields: repo,message,author,job
+      env:
+        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
